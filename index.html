@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FJORD PLANISPHERE — 2D Arctic Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Main 2D Canvas (renders sky, aurora, mountains, fjord, icebergs, portals, planispheres, particles) -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- ================= MAIN MENU SCREEN ================= -->
+    <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="game-badge">G1259 &bull; ARCTIC CONSTELLATION ADVENTURE</div>
+        <h1 class="game-title">FJORD<br /><span>PLANISPHERE</span></h1>
+        <p class="game-subtitle">
+          Align the ancient glacier-floe star wheels, unlock the boreal sky portals,
+          and survive the calving ice channels before the core overpressurizes.
+        </p>
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary">PLAY GAME</button>
+          <button id="btn-round-select" class="btn btn-secondary">ROUND SELECT</button>
+          <button id="btn-how-to-play" class="btn btn-secondary">HOW TO PLAY</button>
+        </div>
+        <div class="menu-footer">
+          <span>5 Progressive Rounds</span>
+          <span>&bull;</span>
+          <span>Keyboard &amp; Mouse</span>
+          <span>&bull;</span>
+          <button id="btn-menu-mute" class="btn-inline" type="button">Sound: ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROUND SELECT SCREEN ================= -->
+    <section id="screen-rounds" class="overlay-screen" aria-label="Round Selection">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">EXPEDITION CHART</div>
+            <h2>ROUND SELECT</h2>
+          </div>
+          <button id="btn-rounds-back" class="btn btn-ghost">BACK</button>
+        </div>
+        <div id="rounds-grid" class="rounds-grid"></div>
+        <div class="modal-footer-note">
+          Complete each round to unlock the next glacial sector.
+          <button id="btn-reset-progress" class="btn-inline subtle" type="button">Reset Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW TO PLAY SCREEN ================= -->
+    <section id="screen-howto" class="overlay-screen" aria-label="How To Play">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow">EXPEDITION MANUAL</div>
+            <h2>HOW TO PLAY</h2>
+          </div>
+          <button id="btn-howto-back" class="btn btn-ghost">BACK</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-block">
+            <h3>1. Align the Star Wheels</h3>
+            <p>
+              Each planisphere machine holds 1 to 3 concentric star-wheel rings.
+              Compare the <strong>Target Constellation</strong> diagram with the stars on the rings,
+              then rotate the rings until every star aligns with its matching constellation position.
+            </p>
+          </div>
+          <div class="howto-block">
+            <h3>2. Controls</h3>
+            <ul>
+              <li><strong>A / D</strong> or <strong>&larr; / &rarr;</strong>: Rotate active ring</li>
+              <li><strong>W / S</strong> or <strong>&uarr; / &darr;</strong>: Switch ring (or click a ring)</li>
+              <li><strong>TAB</strong>: Switch active planisphere (Rounds 4 &amp; 5)</li>
+              <li><strong>Mouse Drag</strong>: Drag any ring directly on the wheel</li>
+              <li><strong>SPACE</strong> or <strong>CONFIRM</strong>: Test alignment &amp; open portal</li>
+              <li><strong>R</strong>: Restart round &nbsp;|&nbsp; <strong>ESC</strong>: Pause</li>
+            </ul>
+          </div>
+          <div class="howto-block">
+            <h3>3. Manage Core Pressure</h3>
+            <p>
+              Excessive spinning, wrong confirmations, iceberg impacts, and elapsed time raise
+              the <strong>Central Pressure Gauge</strong> (Green &rarr; Yellow &rarr; Orange &rarr; Red).
+              Successful alignments vent pressure. Reaching <strong>100%</strong> destroys the machine!
+            </p>
+          </div>
+          <div class="howto-block">
+            <h3>4. Calving Icebergs</h3>
+            <p>
+              Watch for <strong>Iceberg Warnings</strong> along the glacier walls. Drifting icebergs
+              temporarily block the portal energy conduit and gradually choke the fjord channel.
+              Align all constellations before the route is sealed!
+            </p>
+          </div>
+        </div>
+        <div class="howto-cta">
+          <button id="btn-howto-play" class="btn btn-primary">START EXPEDITION</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAMEPLAY HUD ================= -->
+    <div id="hud" class="hud hidden">
+      <!-- Top Bar -->
+      <header class="hud-top">
+        <div class="hud-brand glass-chip">
+          <span class="hud-title">FJORD PLANISPHERE</span>
+          <span class="hud-round-pill">ROUND <strong id="hud-round-num">1/5</strong></span>
+          <span id="hud-round-name" class="hud-round-name">THE FROZEN AWAKENING</span>
+        </div>
+
+        <div class="hud-telemetry">
+          <div class="telemetry-card glass-chip">
+            <span class="telemetry-label">PRESSURE</span>
+            <div class="pressure-bar-wrap">
+              <div id="hud-pressure-fill" class="pressure-bar-fill"></div>
+            </div>
+            <span id="hud-pressure-val" class="telemetry-value">0%</span>
+          </div>
+
+          <div class="telemetry-card glass-chip">
+            <span class="telemetry-label">TIME LEFT</span>
+            <span id="hud-timer" class="telemetry-value mono">01:30</span>
+          </div>
+
+          <div class="telemetry-card glass-chip">
+            <span class="telemetry-label">PORTALS</span>
+            <span id="hud-portals" class="telemetry-value">0 / 1</span>
+          </div>
+
+          <div class="telemetry-card glass-chip">
+            <span class="telemetry-label">SCORE</span>
+            <span id="hud-score" class="telemetry-value mono">0</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-hud-mute" class="btn-icon glass-chip" title="Toggle Sound">SFX</button>
+          <button id="btn-hud-restart" class="btn-icon glass-chip" title="Restart Round (R)">RESTART</button>
+          <button id="btn-hud-pause" class="btn-icon glass-chip" title="Pause (ESC)">PAUSE</button>
+        </div>
+      </header>
+
+      <!-- Left/Right Side Reference & Status -->
+      <aside class="hud-left">
+        <div class="target-panel glass-panel">
+          <div class="panel-title-row">
+            <span class="eyebrow">TARGET CONSTELLATION</span>
+            <span id="hud-machine-badge" class="badge-mini">WHEEL 1</span>
+          </div>
+          <div id="hud-constellation-name" class="constellation-name">THE ICE CROWN</div>
+          <canvas id="target-canvas" width="190" height="190"></canvas>
+          <div class="progress-row">
+            <span>ALIGNMENT</span>
+            <span id="hud-align-progress">0 / 3 STARS</span>
+          </div>
+          <div class="align-meter-wrap">
+            <div id="hud-align-bar" class="align-meter-fill"></div>
+          </div>
+        </div>
+
+        <!-- Tutorial Box (Round 1) -->
+        <div id="tutorial-panel" class="tutorial-panel glass-panel hidden">
+          <div class="eyebrow">EXPEDITION GUIDE</div>
+          <ol id="tutorial-steps" class="tutorial-list">
+            <li data-step="0">Observe the target constellation above.</li>
+            <li data-step="1">Rotate the star wheel using &larr; / &rarr; or drag.</li>
+            <li data-step="2">Align all 3 stars with the glowing guides.</li>
+            <li data-step="3">Press SPACE or click CONFIRM.</li>
+            <li data-step="4">Open the first sky portal!</li>
+          </ol>
+        </div>
+      </aside>
+
+      <!-- Right Status: Iceberg Warning & Channel Obstruction -->
+      <aside class="hud-right">
+        <div id="iceberg-alert-box" class="alert-panel glass-panel">
+          <div class="eyebrow">FJORD CHANNEL STATUS</div>
+          <div id="iceberg-status-badge" class="status-badge calm">CHANNEL CLEAR</div>
+          <div class="route-meter-label">
+            <span>ROUTE OBSTRUCTION</span>
+            <span id="hud-obstruction-pct">0%</span>
+          </div>
+          <div class="route-bar-wrap">
+            <div id="hud-obstruction-fill" class="route-bar-fill"></div>
+          </div>
+          <div id="iceberg-warning-text" class="warning-subtext">No calving activity detected.</div>
+        </div>
+
+        <!-- Machine switcher for Rounds 4 & 5 -->
+        <div id="machine-switcher" class="machine-panel glass-panel hidden">
+          <div class="eyebrow">ACTIVE PLANISPHERE (TAB)</div>
+          <div class="machine-btns">
+            <button id="btn-machine-0" class="btn-small active" type="button">WEST GATE</button>
+            <button id="btn-machine-1" class="btn-small" type="button">EAST GATE</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Floating Feedback Toast -->
+      <div id="hud-toast" class="hud-toast hidden"></div>
+
+      <!-- Bottom Interactive Control Deck -->
+      <footer class="hud-bottom">
+        <div class="control-deck glass-panel">
+          <div id="ring-selector-group" class="ring-selector-group">
+            <!-- Populated dynamically with Ring buttons -->
+          </div>
+          <div class="divider-v"></div>
+          <div class="rotate-controls">
+            <button id="btn-rot-ccw" class="btn-ctrl" type="button" title="Rotate Counterclockwise (A / Left)">
+              &#8634; ROTATE CCW
+            </button>
+            <button id="btn-rot-cw" class="btn-ctrl" type="button" title="Rotate Clockwise (D / Right)">
+              ROTATE CW &#8635;
+            </button>
+          </div>
+          <div class="divider-v"></div>
+          <button id="btn-confirm" class="btn btn-confirm" type="button" title="Confirm Constellation Alignment (SPACE)">
+            CONFIRM ALIGNMENT
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ================= PAUSE OVERLAY ================= -->
+    <section id="screen-pause" class="overlay-screen" aria-label="Paused">
+      <div class="modal-card glass-panel compact-card">
+        <div class="eyebrow">EXPEDITION PAUSED</div>
+        <h2>SYSTEM STANDBY</h2>
+        <p class="modal-sub">The planisphere gears are locked in stasis.</p>
+        <div class="stack-actions">
+          <button id="btn-resume" class="btn btn-primary">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary">RESTART ROUND</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ROUND VICTORY OVERLAY ================= -->
+    <section id="screen-victory" class="overlay-screen" aria-label="Round Victory">
+      <div class="modal-card glass-panel compact-card victory-theme">
+        <div class="eyebrow success-text">PORTAL ACTIVATED</div>
+        <h2>CONSTELLATION REVEALED!</h2>
+        <p id="victory-subtitle" class="modal-sub">The sky portal shimmers open across the fjord.</p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span>COMPLETION TIME</span>
+            <strong id="vic-time">00:24</strong>
+          </div>
+          <div class="stat-item">
+            <span>FINAL PRESSURE</span>
+            <strong id="vic-pressure">18%</strong>
+          </div>
+          <div class="stat-item">
+            <span>ROUND SCORE</span>
+            <strong id="vic-score">1,450</strong>
+          </div>
+          <div class="stat-item">
+            <span>TOTAL SCORE</span>
+            <strong id="vic-total-score">1,450</strong>
+          </div>
+        </div>
+        <div id="vic-breakdown" class="score-breakdown"></div>
+        <div class="stack-actions">
+          <button id="btn-next-round" class="btn btn-primary">NEXT ROUND</button>
+          <button id="btn-vic-replay" class="btn btn-secondary">REPLAY</button>
+          <button id="btn-vic-menu" class="btn btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME OVER OVERLAY ================= -->
+    <section id="screen-gameover" class="overlay-screen" aria-label="Game Over">
+      <div class="modal-card glass-panel compact-card danger-theme">
+        <div class="eyebrow danger-text">EXPEDITION FAILED</div>
+        <h2 id="gameover-reason">PRESSURE CRITICAL!</h2>
+        <p id="gameover-desc" class="modal-sub">
+          The glacier-floe core exceeded 100% pressure and shattered the star-wheel seals.
+        </p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span>ROUND</span>
+            <strong id="go-round">1 / 5</strong>
+          </div>
+          <div class="stat-item">
+            <span>SCORE SO FAR</span>
+            <strong id="go-score">0</strong>
+          </div>
+        </div>
+        <div class="stack-actions">
+          <button id="btn-retry" class="btn btn-primary">RETRY ROUND</button>
+          <button id="btn-go-menu" class="btn btn-ghost">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FINAL VICTORY OVERLAY ================= -->
+    <section id="screen-final" class="overlay-screen" aria-label="Final Victory">
+      <div class="modal-card glass-panel victory-theme final-card">
+        <div class="eyebrow success-text">ALL FIVE ROUNDS COMPLETE</div>
+        <h2>THE SKY PORTALS ARE OPEN!</h2>
+        <p class="modal-sub">
+          Every ancient planisphere sings in harmonic resonance. The northern skies are united!
+        </p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span>ROUNDS CLEARED</span>
+            <strong>5 / 5</strong>
+          </div>
+          <div class="stat-item">
+            <span>TOTAL TIME</span>
+            <strong id="final-time">03:42</strong>
+          </div>
+          <div class="stat-item">
+            <span>TOTAL SCORE</span>
+            <strong id="final-score">8,950</strong>
+          </div>
+          <div class="stat-item">
+            <span>RANK</span>
+            <strong id="final-rank">STAR NAVIGATOR</strong>
+          </div>
+        </div>
+        <div class="stack-actions row-actions">
+          <button id="btn-play-again" class="btn btn-primary">PLAY AGAIN</button>
+          <button id="btn-final-menu" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="levels.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
