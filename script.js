@@ -1899,12 +1899,23 @@
       e.preventDefault();
       const m = state.machines[state.activeMachineIdx];
       state.activeRingIdx = (state.activeRingIdx - 1 + m.rings.length) % m.rings.length;
+      window.SoundEngine.playUiClick(680 + state.activeRingIdx * 80);
       rebuildRingSelector();
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       e.preventDefault();
       const m = state.machines[state.activeMachineIdx];
       state.activeRingIdx = (state.activeRingIdx + 1) % m.rings.length;
+      window.SoundEngine.playUiClick(680 + state.activeRingIdx * 80);
       rebuildRingSelector();
+    } else if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') {
+      const targetRing = Number(e.code.slice(-1)) - 1;
+      const m = state.machines[state.activeMachineIdx];
+      if (m && targetRing < m.rings.length) {
+        e.preventDefault();
+        state.activeRingIdx = targetRing;
+        window.SoundEngine.playUiClick(680 + targetRing * 80);
+        rebuildRingSelector();
+      }
     } else if (e.code === 'Tab') {
       e.preventDefault();
       if (state.machines.length > 1) {
@@ -1913,6 +1924,11 @@
     } else if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) confirmActiveAlignment();
+    } else if (e.code === 'Enter') {
+      if (!e.target || e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        if (!e.repeat) confirmActiveAlignment();
+      }
     } else if (e.code === 'KeyR') {
       e.preventDefault();
       startRound(state.roundIndex, false);
