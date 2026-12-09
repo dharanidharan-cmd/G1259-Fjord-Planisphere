@@ -3,12 +3,30 @@
    ========================================================================== */
 
 (function () {
+  const MUTE_STORAGE_KEY = 'fjord_planisphere_muted_v1';
+
   class SoundEngine {
     constructor() {
       this.ctx = null;
-      this.muted = false;
+      this.muted = this.loadMutePref();
       this.lastTickAt = 0;
       this.lastWarnAt = 0;
+    }
+
+    loadMutePref() {
+      try {
+        return localStorage.getItem(MUTE_STORAGE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    saveMutePref() {
+      try {
+        localStorage.setItem(MUTE_STORAGE_KEY, this.muted ? '1' : '0');
+      } catch {
+        // Ignore storage restrictions
+      }
     }
 
     ensureContext() {
@@ -26,7 +44,25 @@
 
     toggleMute() {
       this.muted = !this.muted;
+      this.saveMutePref();
       return this.muted;
+    }
+
+    playUiClick(pitch = 620) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.045);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
     }
 
     playGearTick(intensity = 1) {
