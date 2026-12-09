@@ -924,6 +924,8 @@
     // Pressure bar & color tier
     const p = Math.round(state.pressure);
     hudPressureVal.textContent = `${p}%`;
+    hudPressureVal.classList.toggle('warn', p >= 70 && p < 88);
+    hudPressureVal.classList.toggle('danger', p >= 88);
     hudPressureFill.style.width = `${p}%`;
     if (p < 45) {
       hudPressureFill.style.backgroundColor = '#3be87a'; // Green
@@ -936,6 +938,8 @@
     }
 
     hudTimer.textContent = formatTime(state.timeRemaining);
+    hudTimer.classList.toggle('warn', state.timeRemaining <= 25 && state.timeRemaining > 12);
+    hudTimer.classList.toggle('danger', state.timeRemaining <= 12);
     const solvedCount = state.machines.filter((m) => m.solved).length;
     hudPortals.textContent = `${solvedCount} / ${state.machines.length}`;
     hudScore.textContent = state.totalScore.toLocaleString();

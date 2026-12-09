@@ -576,6 +576,16 @@ body {
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.telemetry-value.warn {
+  color: var(--warning);
+}
+
+.telemetry-value.danger {
+  color: var(--danger);
+  animation: pulseWarn 0.55s infinite alternate;
 }
 
 .mono {
