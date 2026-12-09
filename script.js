@@ -1473,6 +1473,20 @@
     ctx.lineWidth = machine.solved ? 5 : 2.5;
     ctx.lineDashOffset = -state.globalTime * 45;
     ctx.stroke();
+
+    if (!blocker) {
+      const pulseCount = machine.solved ? 4 : 2;
+      const pulseColor = machine.solved ? '#7affcf' : 'rgba(130, 232, 255, 0.75)';
+      for (let i = 0; i < pulseCount; i++) {
+        const t = (state.globalTime * (machine.solved ? 0.95 : 0.45) + i / pulseCount) % 1;
+        const px = startX + (endX - startX) * t;
+        const py = startY + (endY - startY) * t;
+        ctx.fillStyle = pulseColor;
+        ctx.beginPath();
+        ctx.arc(px, py, machine.solved ? 4.2 : 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
@@ -1573,13 +1587,25 @@
     }
 
     // North Zenith alignment indicator at 12 o'clock (-90 deg)
-    ctx.fillStyle = '#ffd470';
+    const activeRing = machine.rings[state.activeRingIdx];
+    const zenithLit =
+      machine.solved ||
+      (isActiveMachine && activeRing && isRingAligned(activeRing, state.level.toleranceDeg));
+    ctx.save();
+    if (zenithLit) {
+      ctx.shadowColor = machine.solved ? '#4bf5b3' : '#ffd470';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = machine.solved ? '#4bf5b3' : '#ffe694';
+    } else {
+      ctx.fillStyle = '#ffd470';
+    }
     ctx.beginPath();
     ctx.moveTo(0, -radius * 0.98);
     ctx.lineTo(-7, -radius * 0.86);
     ctx.lineTo(7, -radius * 0.86);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     // 3. Rotating Star-Wheel Rings
     const ringColors = ['#63e6ff', '#67f5c0', '#ffd470'];
