@@ -53,6 +53,13 @@ body {
   display: block;
   object-fit: cover;
   cursor: default;
+  touch-action: none;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
 }
 
 /* ---------- Glass Panels & Chips ---------- */
@@ -953,6 +960,7 @@ body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: none;
 }
 
 .btn-ctrl:hover {
@@ -992,4 +1000,20 @@ body {
   .hud-title { display: none; }
   .control-deck { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 10px; }
   .divider-v { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-screen,
+  .status-badge.warn,
+  .status-badge.danger,
+  .telemetry-value.danger {
+    animation: none;
+  }
+  .btn,
+  .round-card,
+  .pressure-bar-fill,
+  .align-meter-fill,
+  .route-bar-fill {
+    transition: none;
+  }
 }
