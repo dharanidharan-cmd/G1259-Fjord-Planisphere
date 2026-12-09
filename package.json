@@ -1,0 +1,9 @@
+{
+  "name": "fjord-planisphere",
+  "version": "1.0.0",
+  "description": "2D Arctic constellation puzzle-adventure game built with HTML5 Canvas and Vanilla JavaScript",
+  "private": true,
+  "scripts": {
+    "test": "node tests/validate.js"
+  }
+}
