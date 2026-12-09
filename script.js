@@ -107,6 +107,7 @@
   // Global Game State
   const state = {
     mode: 'menu', // 'menu' | 'playing' | 'paused' | 'round_clear_anim' | 'victory' | 'gameover' | 'final'
+    activeOverlay: 'menu',
     globalTime: 0,
     roundIndex: 0,
     level: null,
@@ -197,6 +198,7 @@
   }
 
   function showScreen(name) {
+    state.activeOverlay = name || null;
     Object.entries(screens).forEach(([key, el]) => {
       el.classList.toggle('active', key === name);
     });
@@ -1878,6 +1880,9 @@
         clearInputState();
         state.mode = 'playing';
         showScreen(null);
+      } else if (state.activeOverlay === 'rounds' || state.activeOverlay === 'howto') {
+        window.SoundEngine.playUiClick(520);
+        showScreen('menu');
       }
       return;
     }
