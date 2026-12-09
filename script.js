@@ -225,6 +225,20 @@
     state.toastTimer = duration;
   }
 
+  function openPauseOverlay() {
+    clearInputState();
+    state.mode = 'paused';
+    const pauseContext = document.getElementById('pause-context');
+    if (pauseContext && state.level) {
+      const solvedCount = state.machines.filter((m) => m.solved).length;
+      pauseContext.textContent =
+        `Round ${state.level.code}: ${state.level.name} — ` +
+        `${solvedCount}/${state.machines.length} portal${state.machines.length > 1 ? 's' : ''} open, ` +
+        `${formatTime(state.timeRemaining)} remaining.`;
+    }
+    showScreen('pause');
+  }
+
   function showScreen(name) {
     state.activeOverlay = name || null;
     Object.entries(screens).forEach(([key, el]) => {
@@ -1913,9 +1927,7 @@
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
       if (state.mode === 'playing') {
-        clearInputState();
-        state.mode = 'paused';
-        showScreen('pause');
+        openPauseOverlay();
       } else if (state.mode === 'paused') {
         clearInputState();
         state.mode = 'playing';
@@ -2053,9 +2065,7 @@
 
   document.getElementById('btn-hud-pause').addEventListener('click', () => {
     if (state.mode === 'playing') {
-      clearInputState();
-      state.mode = 'paused';
-      showScreen('pause');
+      openPauseOverlay();
     }
   });
   document.getElementById('btn-hud-restart').addEventListener('click', () => {
