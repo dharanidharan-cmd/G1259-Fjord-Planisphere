@@ -12,7 +12,7 @@
     <canvas id="game-canvas" width="1280" height="720"></canvas>
 
     <!-- ================= MAIN MENU SCREEN ================= -->
-    <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+    <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu" aria-hidden="false">
       <div class="menu-card glass-panel">
         <div class="game-badge">G1259 &bull; ARCTIC CONSTELLATION ADVENTURE</div>
         <h1 class="game-title">FJORD<br /><span>PLANISPHERE</span></h1>
@@ -36,7 +36,7 @@
     </section>
 
     <!-- ================= ROUND SELECT SCREEN ================= -->
-    <section id="screen-rounds" class="overlay-screen" aria-label="Round Selection">
+    <section id="screen-rounds" class="overlay-screen" aria-label="Round Selection" aria-hidden="true">
       <div class="modal-card glass-panel wide-card">
         <div class="modal-header">
           <div>
@@ -54,7 +54,7 @@
     </section>
 
     <!-- ================= HOW TO PLAY SCREEN ================= -->
-    <section id="screen-howto" class="overlay-screen" aria-label="How To Play">
+    <section id="screen-howto" class="overlay-screen" aria-label="How To Play" aria-hidden="true">
       <div class="modal-card glass-panel wide-card">
         <div class="modal-header">
           <div>
@@ -205,7 +205,7 @@
       </aside>
 
       <!-- Floating Feedback Toast -->
-      <div id="hud-toast" class="hud-toast hidden"></div>
+      <div id="hud-toast" class="hud-toast hidden" role="status" aria-live="polite"></div>
 
       <!-- Bottom Interactive Control Deck -->
       <footer class="hud-bottom">
@@ -231,7 +231,7 @@
     </div>
 
     <!-- ================= PAUSE OVERLAY ================= -->
-    <section id="screen-pause" class="overlay-screen" aria-label="Paused">
+    <section id="screen-pause" class="overlay-screen" aria-label="Paused" aria-hidden="true">
       <div class="modal-card glass-panel compact-card">
         <div class="eyebrow">EXPEDITION PAUSED</div>
         <h2>SYSTEM STANDBY</h2>
@@ -245,7 +245,7 @@
     </section>
 
     <!-- ================= ROUND VICTORY OVERLAY ================= -->
-    <section id="screen-victory" class="overlay-screen" aria-label="Round Victory">
+    <section id="screen-victory" class="overlay-screen" aria-label="Round Victory" aria-hidden="true">
       <div class="modal-card glass-panel compact-card victory-theme">
         <div class="eyebrow success-text">PORTAL ACTIVATED</div>
         <h2>CONSTELLATION REVEALED!</h2>
@@ -278,7 +278,7 @@
     </section>
 
     <!-- ================= GAME OVER OVERLAY ================= -->
-    <section id="screen-gameover" class="overlay-screen" aria-label="Game Over">
+    <section id="screen-gameover" class="overlay-screen" aria-label="Game Over" aria-hidden="true">
       <div class="modal-card glass-panel compact-card danger-theme">
         <div class="eyebrow danger-text">EXPEDITION FAILED</div>
         <h2 id="gameover-reason">PRESSURE CRITICAL!</h2>
@@ -303,7 +303,7 @@
     </section>
 
     <!-- ================= FINAL VICTORY OVERLAY ================= -->
-    <section id="screen-final" class="overlay-screen" aria-label="Final Victory">
+    <section id="screen-final" class="overlay-screen" aria-label="Final Victory" aria-hidden="true">
       <div class="modal-card glass-panel victory-theme final-card">
         <div class="eyebrow success-text">ALL FIVE ROUNDS COMPLETE</div>
         <h2>THE SKY PORTALS ARE OPEN!</h2>

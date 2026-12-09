@@ -243,8 +243,18 @@
   function showScreen(name) {
     state.activeOverlay = name || null;
     Object.entries(screens).forEach(([key, el]) => {
-      el.classList.toggle('active', key === name);
+      const active = key === name;
+      el.classList.toggle('active', active);
+      el.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
+    if (name && screens[name]) {
+      const firstAction = screens[name].querySelector('button:not(:disabled)');
+      if (firstAction && typeof firstAction.focus === 'function') {
+        firstAction.focus({ preventScroll: true });
+      }
+    } else if (document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
   }
 
   // ---------- Resize & Pointer Mapping ----------
