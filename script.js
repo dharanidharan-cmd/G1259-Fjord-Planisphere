@@ -9,6 +9,7 @@
   const LOGICAL_W = 1280;
   const LOGICAL_H = 720;
   const STORAGE_KEY = 'fjord_planisphere_unlocked_v1';
+  const RECORDS_KEY = 'fjord_planisphere_records_v1';
 
   // DOM References
   const canvas = document.getElementById('game-canvas');
@@ -61,6 +62,7 @@
 
   // Persistent progression
   let unlockedRound = loadUnlockedRound();
+  let roundRecords = loadRoundRecords();
 
   function loadUnlockedRound() {
     try {
@@ -68,6 +70,32 @@
       return Number.isFinite(v) ? Math.min(5, Math.max(1, v)) : 1;
     } catch {
       return 1;
+    }
+  }
+
+  function loadRoundRecords() {
+    try {
+      const raw = localStorage.getItem(RECORDS_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveRoundRecord(levelId, score, elapsedSec) {
+    const existing = roundRecords[levelId] || { bestScore: 0, bestTime: null };
+    const nextScore = Math.max(existing.bestScore || 0, score);
+    const nextTime =
+      existing.bestTime === null || existing.bestTime === undefined
+        ? elapsedSec
+        : Math.min(existing.bestTime, elapsedSec);
+    roundRecords[levelId] = { bestScore: nextScore, bestTime: nextTime };
+    try {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(roundRecords));
+    } catch {
+      // ignore storage errors
     }
   }
 
@@ -797,7 +825,8 @@
     state.roundTimes[level.id] = state.elapsedRoundTime;
     state.campaignTime = Object.values(state.roundTimes).reduce((a, b) => a + b, 0);
 
-    // Unlock next round
+    // Unlock next round & persist personal best record
+    saveRoundRecord(level.id, roundScore, state.elapsedRoundTime);
     if (level.id < 5) {
       saveUnlockedRound(level.id + 1);
     }
@@ -1958,6 +1987,10 @@
     grid.innerHTML = '';
     window.FJORD_LEVELS.forEach((lvl, idx) => {
       const unlocked = lvl.id <= unlockedRound;
+      const rec = roundRecords[lvl.id];
+      const recText = rec && rec.bestScore > 0
+        ? `Best: ${rec.bestScore.toLocaleString()} pts • ${formatTime(rec.bestTime)}`
+        : '';
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `round-card ${unlocked ? '' : 'locked'}`;
@@ -1969,6 +2002,7 @@
         </div>
         <div class="round-card-title">${lvl.name}</div>
         <div class="round-card-desc">${lvl.description}</div>
+        ${recText ? `<div class="round-card-record">${recText}</div>` : ''}
         <div class="round-card-status">${unlocked ? 'UNLOCKED — PLAY' : 'LOCKED'}</div>
       `;
       if (unlocked) {
@@ -1998,8 +2032,10 @@
 
   document.getElementById('btn-reset-progress').addEventListener('click', () => {
     unlockedRound = 1;
+    roundRecords = {};
     try {
       localStorage.setItem(STORAGE_KEY, '1');
+      localStorage.removeItem(RECORDS_KEY);
     } catch {
       // ignore
     }

@@ -365,6 +365,12 @@ body {
   color: var(--success);
 }
 
+.round-card-record {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--accent-gold);
+}
+
 .round-card.locked .round-card-status {
   color: #8ba3b8;
 }
