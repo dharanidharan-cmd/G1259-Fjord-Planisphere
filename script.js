@@ -224,9 +224,18 @@
     return { x, y };
   }
 
+  function clearInputState() {
+    state.keys.left = false;
+    state.keys.right = false;
+    state.holdRotateDir = 0;
+    state.drag.active = false;
+    canvas.style.cursor = 'default';
+  }
+
   // ---------- Level Initialization ----------
 
   function startRound(roundIdx, resetCampaign = false) {
+    clearInputState();
     if (resetCampaign) {
       state.totalScore = 0;
       state.campaignTime = 0;
@@ -324,6 +333,7 @@
       btn.textContent = ring.name;
       btn.addEventListener('click', () => {
         state.activeRingIdx = idx;
+        window.SoundEngine.playUiClick(680 + idx * 80);
         rebuildRingSelector();
       });
       ringSelectorGroup.appendChild(btn);
@@ -332,6 +342,9 @@
 
   function selectMachine(idx) {
     if (idx < 0 || idx >= state.machines.length) return;
+    if (state.activeMachineIdx !== idx) {
+      window.SoundEngine.playUiClick(540 + idx * 90);
+    }
     state.activeMachineIdx = idx;
     state.activeRingIdx = clamp(state.activeRingIdx, 0, state.machines[idx].rings.length - 1);
     updateMachineButtons();
@@ -1850,12 +1863,19 @@
   );
 
   // Keyboard Controls
+  window.addEventListener('blur', clearInputState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearInputState();
+  });
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
       if (state.mode === 'playing') {
+        clearInputState();
         state.mode = 'paused';
         showScreen('pause');
       } else if (state.mode === 'paused') {
+        clearInputState();
         state.mode = 'playing';
         showScreen(null);
       }
@@ -1965,6 +1985,7 @@
 
   document.getElementById('btn-hud-pause').addEventListener('click', () => {
     if (state.mode === 'playing') {
+      clearInputState();
       state.mode = 'paused';
       showScreen('pause');
     }
