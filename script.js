@@ -166,6 +166,7 @@
       right: false
     },
     holdRotateDir: 0,
+    hoveredRing: null,
     drag: {
       active: false,
       machineIdx: 0,
@@ -272,6 +273,7 @@
     state.keys.left = false;
     state.keys.right = false;
     state.holdRotateDir = 0;
+    state.hoveredRing = null;
     state.drag.active = false;
     canvas.style.cursor = 'default';
   }
@@ -382,6 +384,7 @@
       });
       ringSelectorGroup.appendChild(btn);
     });
+    renderTargetConstellation();
   }
 
   function selectMachine(idx) {
@@ -1088,13 +1091,14 @@
 
     const ringColors = ['#63e6ff', '#67f5c0', '#ffd470'];
 
-    // Draw concentric rings
+    // Draw concentric rings (emphasize currently selected ring)
     m.rings.forEach((ring, rIdx) => {
+      const isSelected = rIdx === state.activeRingIdx && !m.solved;
       targetCtx.beginPath();
       targetCtx.arc(cx, cy, baseR * ring.radiusRatio, 0, Math.PI * 2);
-      targetCtx.strokeStyle = ringColors[rIdx % ringColors.length];
-      targetCtx.globalAlpha = 0.35;
-      targetCtx.lineWidth = 1.5;
+      targetCtx.strokeStyle = isSelected ? '#ffd470' : ringColors[rIdx % ringColors.length];
+      targetCtx.globalAlpha = isSelected ? 0.85 : 0.28;
+      targetCtx.lineWidth = isSelected ? 2.4 : 1.4;
       targetCtx.stroke();
     });
     targetCtx.globalAlpha = 1;
@@ -1574,13 +1578,20 @@
     machine.rings.forEach((ring, rIdx) => {
       const rr = radius * ring.radiusRatio;
       const isSelectedRing = isActiveMachine && state.activeRingIdx === rIdx && !machine.solved;
+      const isHoveredRing =
+        !machine.solved &&
+        state.hoveredRing &&
+        state.machines[state.hoveredRing.machineIdx] === machine &&
+        state.hoveredRing.ringIdx === rIdx;
       const aligned = isRingAligned(ring, tol);
       const baseColor = ringColors[rIdx % ringColors.length];
 
       // Ring track band
       ctx.strokeStyle = isSelectedRing
         ? 'rgba(255, 212, 112, 0.34)'
-        : 'rgba(130, 212, 255, 0.14)';
+        : isHoveredRing
+          ? 'rgba(99, 230, 255, 0.24)'
+          : 'rgba(130, 212, 255, 0.14)';
       ctx.lineWidth = 18;
       ctx.beginPath();
       ctx.arc(0, 0, rr, 0, Math.PI * 2);
@@ -1888,8 +1899,13 @@
 
     if (state.mode === 'playing') {
       const hit = findRingHit(x, y);
-      canvas.style.cursor = hit ? 'grab' : 'default';
+      state.hoveredRing =
+        hit && !hit.machine.solved
+          ? { machineIdx: hit.machineIdx, ringIdx: hit.ringIdx }
+          : null;
+      canvas.style.cursor = hit && !hit.machine.solved ? 'grab' : hit ? 'pointer' : 'default';
     } else {
+      state.hoveredRing = null;
       canvas.style.cursor = 'default';
     }
   });
