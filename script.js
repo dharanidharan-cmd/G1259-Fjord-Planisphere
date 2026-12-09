@@ -750,10 +750,17 @@
       );
       return;
     }
-    if (state.routeObstruction >= 100 || state.timeRemaining <= 0) {
+    if (state.routeObstruction >= 100) {
       triggerGameOver(
         'ROUTE BLOCKED!',
         'Calving glaciers sealed the frozen fjord channel before the sky portals could open.'
+      );
+      return;
+    }
+    if (state.timeRemaining <= 0) {
+      triggerGameOver(
+        'TIME EXPIRED!',
+        'The boreal alignment window closed before all sky portals could be synchronized.'
       );
     }
   }
